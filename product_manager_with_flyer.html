@@ -1,0 +1,426 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);}
+.app{display:grid;grid-template-columns:300px 1fr;min-height:700px;background:var(--color-background-tertiary);border-radius:16px;overflow:hidden;border:0.5px solid var(--color-border-tertiary);}
+
+/* PANEL IZQUIERDO - GESTIÓN */
+.panel{background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;}
+.panel-header{padding:18px 18px 14px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.panel-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px;}
+.panel-sub{font-size:11px;color:var(--color-text-tertiary);}
+.form-wrap{padding:16px 18px;flex:1;overflow-y:auto;}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px;}
+.field input,.field textarea,.field select{width:100%;font-size:13px;padding:8px 10px;border-radius:8px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);outline:none;}
+.field textarea{resize:vertical;min-height:60px;line-height:1.5;}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--color-border-primary);}
+.color-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+.color-opt{height:28px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:border-color 0.15s;}
+.color-opt.active{border-color:var(--color-text-primary);}
+.img-upload{width:100%;height:80px;border:1.5px dashed var(--color-border-secondary);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:4px;background:var(--color-background-secondary);position:relative;overflow:hidden;}
+.img-upload span{font-size:11px;color:var(--color-text-tertiary);}
+.img-upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.img-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.badge-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.badge-opt{font-size:11px;padding:6px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);cursor:pointer;text-align:center;color:var(--color-text-secondary);background:var(--color-background-secondary);}
+.badge-opt.active{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info);}
+.detail-inputs{display:flex;flex-direction:column;gap:6px;}
+.detail-row{display:flex;gap:6px;align-items:center;}
+.detail-row input{flex:1;}
+.rm-btn{width:24px;height:24px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:none;color:var(--color-text-tertiary);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.add-det{font-size:11px;color:var(--color-text-info);background:none;border:none;cursor:pointer;padding:2px 0;text-align:left;}
+.featured-toggle{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:0.5px solid var(--color-border-secondary);cursor:pointer;background:var(--color-background-secondary);}
+.toggle-track{width:32px;height:18px;border-radius:9px;background:var(--color-border-secondary);position:relative;flex-shrink:0;transition:background 0.2s;}
+.toggle-track.on{background:#e50914;}
+.toggle-thumb{width:14px;height:14px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+.toggle-track.on .toggle-thumb{left:16px;}
+.toggle-label{font-size:12px;color:var(--color-text-secondary);}
+.add-btn{width:100%;padding:10px;background:#e50914;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;margin-top:4px;letter-spacing:0.04em;}
+.add-btn:hover{background:#c5000f;}
+.prod-list{border-top:0.5px solid var(--color-border-tertiary);padding:12px 18px;max-height:200px;overflow-y:auto;}
+.prod-list-title{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;}
+.prod-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer;border:0.5px solid transparent;}
+.prod-item:hover{background:var(--color-background-secondary);}
+.prod-item.selected{background:var(--color-background-secondary);border-color:var(--color-border-secondary);}
+.prod-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.prod-item-name{font-size:12px;color:var(--color-text-primary);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.prod-item-price{font-size:12px;font-weight:500;color:var(--color-text-secondary);}
+.del-btn{width:18px;height:18px;border-radius:4px;background:none;border:none;cursor:pointer;color:var(--color-text-tertiary);font-size:12px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.15s;}
+.prod-item:hover .del-btn{opacity:1;}
+
+/* PANEL DERECHO - PREVIEW */
+.preview{background:#080808;padding:24px;overflow-y:auto;}
+.preview-label{font-size:11px;color:#444;text-transform:uppercase;letter-spacing:0.15em;margin-bottom:16px;}
+.catalog{display:flex;flex-direction:column;gap:12px;}
+
+/* CARDS DEL CATÁLOGO */
+.pcard{border-radius:14px;overflow:hidden;}
+.pcard-feat{display:flex;}
+.pcard-feat .pimg{flex:0 0 40%;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+.pcard-feat .pinfo{flex:1;padding:18px;display:flex;flex-direction:column;justify-content:space-between;}
+.pcard-std .pimg{height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;}
+.pcard-std .pinfo{padding:14px 16px 16px;}
+.img-ph-txt{font-size:9px;color:rgba(255,255,255,0.3);letter-spacing:0.1em;}
+.p-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:2px 8px;border-radius:20px;margin-bottom:7px;}
+.p-name{font-size:15px;font-weight:800;color:#fff;margin-bottom:4px;line-height:1.25;}
+.p-name-feat{font-size:18px;}
+.p-desc{font-size:11px;color:#aaa;line-height:1.55;margin-bottom:10px;}
+.p-dets{margin-bottom:10px;}
+.p-det{display:flex;align-items:center;gap:6px;font-size:11px;color:#bbb;margin-bottom:4px;}
+.p-det-dot{width:4px;height:4px;border-radius:50%;flex-shrink:0;}
+.p-foot{display:flex;align-items:center;justify-content:space-between;}
+.p-price{font-size:20px;font-weight:900;line-height:1;}
+.p-price-feat{font-size:30px;}
+.p-price-old{font-size:11px;color:#555;text-decoration:line-through;margin-bottom:1px;}
+.p-cur{font-size:11px;vertical-align:super;font-weight:700;}
+.p-btn{font-size:10px;font-weight:700;border:none;border-radius:7px;padding:7px 13px;cursor:pointer;color:#fff;letter-spacing:0.05em;text-transform:uppercase;}
+.empty-state{text-align:center;padding:60px 20px;color:#333;}
+.empty-icon{width:48px;height:48px;border-radius:12px;background:#111;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;}
+.empty-txt{font-size:13px;color:#444;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+</style>
+
+<div class="app">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">Gestor de productos</div>
+      <div class="panel-sub">Agrega y visualiza en tiempo real</div>
+    </div>
+    <div class="form-wrap">
+      <div class="field">
+        <label>Foto del producto</label>
+        <div class="img-upload" id="imgUploadBox">
+          <input type="file" accept="image/*" id="imgInput" onchange="handleImg(this)">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.2" style="color:var(--color-text-tertiary)"/><circle cx="7" cy="9" r="1.5" fill="currentColor" style="color:var(--color-text-tertiary)"/><path d="M2 14l4-4 3 3 3-4 4 5" stroke="currentColor" stroke-width="1.2" fill="none" style="color:var(--color-text-tertiary)"/></svg>
+          <span>Subir imagen</span>
+          <img id="imgPreview" style="display:none;">
+        </div>
+      </div>
+      <div class="field">
+        <label>Nombre del producto</label>
+        <input type="text" id="fName" placeholder="Ej: Polo Premium" oninput="updatePreview()">
+      </div>
+      <div class="field">
+        <label>Descripción corta</label>
+        <textarea id="fDesc" placeholder="Describe el producto en 1-2 líneas..." oninput="updatePreview()"></textarea>
+      </div>
+      <div class="field">
+        <label>Precio (S/)</label>
+        <input type="number" id="fPrice" placeholder="0.00" oninput="updatePreview()">
+      </div>
+      <div class="field">
+        <label>Precio anterior (opcional)</label>
+        <input type="number" id="fOldPrice" placeholder="0.00" oninput="updatePreview()">
+      </div>
+      <div class="field">
+        <label>Etiqueta</label>
+        <div class="badge-row" id="badgeRow">
+          <div class="badge-opt active" onclick="selectBadge(this,'Nuevo')">Nuevo</div>
+          <div class="badge-opt" onclick="selectBadge(this,'Popular')">Popular</div>
+          <div class="badge-opt" onclick="selectBadge(this,'Oferta')">Oferta</div>
+          <div class="badge-opt" onclick="selectBadge(this,'Limitado')">Limitado</div>
+          <div class="badge-opt" onclick="selectBadge(this,'Destacado')">Destacado</div>
+          <div class="badge-opt" onclick="selectBadge(this,'')">Sin etiqueta</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Detalles / características</label>
+        <div class="detail-inputs" id="detailList">
+          <div class="detail-row"><input type="text" placeholder="Ej: 100% algodón" oninput="updatePreview()"><button class="rm-btn" onclick="removeDetail(this)">×</button></div>
+          <div class="detail-row"><input type="text" placeholder="Ej: Tallas S-XL" oninput="updatePreview()"><button class="rm-btn" onclick="removeDetail(this)">×</button></div>
+        </div>
+        <button class="add-det" onclick="addDetail()">+ Agregar detalle</button>
+      </div>
+      <div class="field">
+        <label>Color de la card</label>
+        <div class="color-grid" id="colorGrid">
+          <div class="color-opt active" style="background:linear-gradient(135deg,#e50914,#1a0000)" data-accent="#e50914" data-bg1="#1a0000" data-bg2="#0d0d0d" onclick="selectColor(this)" title="Netflix"></div>
+          <div class="color-opt" style="background:linear-gradient(135deg,#00a8e0,#0a0a14)" data-accent="#00a8e0" data-bg1="#0a0a14" data-bg2="#00a8e0" onclick="selectColor(this)" title="Prime"></div>
+          <div class="color-opt" style="background:linear-gradient(135deg,#113ccf,#080818)" data-accent="#60a5fa" data-bg1="#080818" data-bg2="#113ccf" onclick="selectColor(this)" title="Disney+"></div>
+          <div class="color-opt" style="background:linear-gradient(135deg,#7B2FBE,#0c0812)" data-accent="#c084fc" data-bg1="#0c0812" data-bg2="#7B2FBE" onclick="selectColor(this)" title="HBO"></div>
+          <div class="color-opt" style="background:linear-gradient(135deg,#1DB954,#080f08)" data-accent="#1DB954" data-bg1="#080f08" data-bg2="#1DB954" onclick="selectColor(this)" title="Spotify"></div>
+          <div class="color-opt" style="background:linear-gradient(135deg,#f5a623,#1a0e00)" data-accent="#f5a623" data-bg1="#1a0e00" data-bg2="#f5a623" onclick="selectColor(this)" title="Amber"></div>
+          <div class="color-opt" style="background:linear-gradient(135deg,#00d4aa,#001a15)" data-accent="#00d4aa" data-bg1="#001a15" data-bg2="#00d4aa" onclick="selectColor(this)" title="Teal"></div>
+          <div class="color-opt" style="background:linear-gradient(135deg,#ff6b6b,#1a0000)" data-accent="#ff6b6b" data-bg1="#1a0000" data-bg2="#ff6b6b" onclick="selectColor(this)" title="Rosa"></div>
+          <div class="color-opt" style="background:linear-gradient(135deg,#888,#111)" data-accent="#aaa" data-bg1="#111" data-bg2="#444" onclick="selectColor(this)" title="Gris"></div>
+          <div class="color-opt" style="background:linear-gradient(135deg,#fff,#222)" data-accent="#fff" data-bg1="#1a1a1a" data-bg2="#333" onclick="selectColor(this)" title="Blanco"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Tipo de card</label>
+        <div class="featured-toggle" onclick="toggleFeatured()" id="featToggle">
+          <div class="toggle-track" id="toggleTrack"><div class="toggle-thumb"></div></div>
+          <span class="toggle-label" id="toggleLabel">Card normal</span>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addProduct()">+ Agregar al catálogo</button>
+    </div>
+    <div class="prod-list" id="prodList">
+      <div class="prod-list-title">Productos agregados</div>
+      <div id="prodItems"><div style="font-size:12px;color:var(--color-text-tertiary);padding:4px 0;">Aún no hay productos</div></div>
+    </div>
+  </div>
+
+  <div class="preview">
+    <div class="preview-label">Vista previa del catálogo</div>
+    <div class="catalog" id="catalog">
+      <div class="empty-state">
+        <div class="empty-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="2" y="2" width="18" height="18" rx="4" stroke="#444" stroke-width="1.5"/><path d="M7 11h8M11 7v8" stroke="#444" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <div class="empty-txt">Completa el formulario y agrega tu primer producto</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PRODUCT_STORAGE_KEY = 'streaming_product_catalog_v1';
+const PRODUCT_UPDATED_EVENT = 'streaming-products-updated';
+const productChannel = 'BroadcastChannel' in window ? new BroadcastChannel(PRODUCT_STORAGE_KEY) : null;
+
+let products = loadProducts();
+let currentColor = {accent:'#e50914', bg1:'#1a0000', bg2:'#0d0d0d'};
+let currentBadge = 'Nuevo';
+let isFeatured = false;
+let currentImg = null;
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[char]));
+}
+
+function escapeAttr(value) {
+  return escapeHtml(value).replace(/`/g, '&#96;');
+}
+
+function decodeHtml(value) {
+  const textarea = document.createElement('textarea');
+  textarea.innerHTML = String(value ?? '');
+  return textarea.value;
+}
+
+function normalizeProduct(product) {
+  const color = product && product.color ? product.color : {};
+  return {
+    id: product.id || (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+    name: escapeHtml(decodeHtml(product.name).trim()),
+    desc: escapeHtml(decodeHtml(product.desc).trim()),
+    price: Number(product.price) || 0,
+    oldPrice: Number(product.oldPrice) || 0,
+    details: Array.isArray(product.details) ? product.details.map(item => escapeHtml(decodeHtml(item))).filter(Boolean) : [],
+    badge: escapeHtml(decodeHtml(product.badge)),
+    color: {
+      accent: color.accent || '#e50914',
+      bg1: color.bg1 || '#1a0000',
+      bg2: color.bg2 || '#0d0d0d'
+    },
+    featured: Boolean(product.featured),
+    img: product.img || null,
+    createdAt: product.createdAt || new Date().toISOString()
+  };
+}
+
+function loadProducts() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PRODUCT_STORAGE_KEY) || '[]');
+    return Array.isArray(saved) ? saved.map(normalizeProduct) : [];
+  } catch (error) {
+    console.warn('No se pudo leer el catalogo guardado.', error);
+    return [];
+  }
+}
+
+function saveProducts() {
+  localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(products));
+  window.dispatchEvent(new CustomEvent(PRODUCT_UPDATED_EVENT));
+  if (productChannel) productChannel.postMessage({ type: PRODUCT_UPDATED_EVENT });
+}
+
+function handleImg(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    currentImg = e.target.result;
+    const prev = document.getElementById('imgPreview');
+    prev.src = currentImg;
+    prev.style.display = 'block';
+    updatePreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+function selectColor(el) {
+  document.querySelectorAll('.color-opt').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  currentColor = {accent: el.dataset.accent, bg1: el.dataset.bg1, bg2: el.dataset.bg2};
+  updatePreview();
+}
+
+function selectBadge(el, val) {
+  document.querySelectorAll('.badge-opt').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  currentBadge = val;
+  updatePreview();
+}
+
+function toggleFeatured() {
+  isFeatured = !isFeatured;
+  const track = document.getElementById('toggleTrack');
+  const lbl = document.getElementById('toggleLabel');
+  track.className = 'toggle-track' + (isFeatured ? ' on' : '');
+  lbl.textContent = isFeatured ? 'Card destacada (ancho completo)' : 'Card normal';
+  updatePreview();
+}
+
+function addDetail() {
+  const list = document.getElementById('detailList');
+  const row = document.createElement('div');
+  row.className = 'detail-row';
+  row.innerHTML = '<input type="text" placeholder="Nuevo detalle..." oninput="updatePreview()"><button class="rm-btn" onclick="removeDetail(this)">×</button>';
+  list.appendChild(row);
+}
+
+function removeDetail(btn) {
+  const rows = document.querySelectorAll('.detail-row');
+  if (rows.length > 1) { btn.parentElement.remove(); updatePreview(); }
+}
+
+function getFormData() {
+  const name = document.getElementById('fName').value.trim();
+  const desc = document.getElementById('fDesc').value.trim();
+  const price = parseFloat(document.getElementById('fPrice').value) || 0;
+  const oldPrice = parseFloat(document.getElementById('fOldPrice').value) || 0;
+  const details = Array.from(document.querySelectorAll('.detail-row input')).map(i => i.value.trim()).filter(Boolean);
+  return normalizeProduct({ name, desc, price, oldPrice, details, badge: currentBadge, color: {...currentColor}, featured: isFeatured, img: currentImg });
+}
+
+function renderCard(p, isPreview) {
+  p = normalizeProduct(p);
+  const a = p.color.accent;
+  const b1 = p.color.bg1;
+  const b2 = p.color.bg2;
+  const name = escapeHtml(p.name || 'Nombre del producto');
+  const desc = escapeHtml(p.desc || 'Descripcion del producto...');
+  const price = p.price.toFixed(0);
+  const imgContent = p.img
+    ? `<img src="${escapeAttr(p.img)}" alt="${name}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">`
+    : `<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="7" fill="rgba(255,255,255,0.08)"/><path d="M8 8h20v20H8z" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M12 22l5-6 4 5 3-3 4 4" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" fill="none"/></svg><span class="img-ph-txt">FOTO DEL PRODUCTO</span>`;
+  const imgWrapStyle = `background:linear-gradient(160deg,${b1} 0%,${b2} 100%);position:relative;overflow:hidden;`;
+  const badgeHTML = p.badge ? `<div class="p-badge" style="background:${a}22;color:${a};border:0.5px solid ${a}55;">${escapeHtml(p.badge)}</div>` : '';
+  const detsHTML = p.details.map(d => `<div class="p-det"><div class="p-det-dot" style="background:${a};"></div>${escapeHtml(d)}</div>`).join('');
+  const oldPriceHTML = p.oldPrice > 0 ? `<div class="p-price-old">S/ ${p.oldPrice.toFixed(2)}</div>` : '';
+  const saveHTML = p.oldPrice > 0 ? `<div style="font-size:10px;color:${a};margin-top:2px;">Ahorras S/ ${(p.oldPrice - p.price).toFixed(2)}</div>` : '';
+  const btnColor = a === '#fff' ? '#333' : a;
+  const btnTxt = a === '#1DB954' ? 'color:#000;' : 'color:#fff;';
+
+  if (p.featured) {
+    return `<div class="pcard pcard-feat" style="background:${b1};border:0.5px solid ${a}44;">
+      <div class="pimg" style="${imgWrapStyle}min-height:180px;flex:0 0 40%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;">${imgContent}</div>
+      <div class="pinfo" style="padding:18px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>${badgeHTML}<div class="p-name p-name-feat">${p.name||'Nombre del producto'}</div><div class="p-desc">${p.desc||'Descripción del producto...'}</div><div class="p-dets">${detsHTML}</div></div>
+        <div>${oldPriceHTML}<div class="p-price p-price-feat" style="color:${a};"><span class="p-cur" style="color:${a};">S/</span> ${p.price.toFixed(0)||'0'}</div>${saveHTML}<button class="p-btn" style="background:${btnColor};${btnTxt}margin-top:12px;width:100%;">Pedir ahora</button></div>
+      </div>
+    </div>`;
+  }
+  return `<div class="pcard pcard-std" style="background:${b1};border:0.5px solid ${a}44;">
+    <div class="pimg" style="${imgWrapStyle}height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;">${imgContent}<div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,${b1} 100%);"></div><div style="position:absolute;top:10px;left:10px;">${badgeHTML}</div></div>
+    <div class="pinfo"><div class="p-name">${p.name||'Nombre del producto'}</div><div class="p-desc">${p.desc||'Descripción...'}</div><div class="p-dets">${detsHTML}</div>
+    <div class="p-foot">${oldPriceHTML ? `<div>${oldPriceHTML}<div class="p-price" style="color:${a};"><span class="p-cur" style="color:${a};">S/</span> ${p.price.toFixed(0)||'0'}</div>${saveHTML}</div>` : `<div class="p-price" style="color:${a};"><span class="p-cur" style="color:${a};">S/</span> ${p.price.toFixed(0)||'0'}</div>`}
+    <button class="p-btn" style="background:${btnColor};${btnTxt}">Pedir</button></div></div>
+  </div>`;
+}
+
+function renderCatalog() {
+  const cat = document.getElementById('catalog');
+  if (products.length === 0) {
+    cat.innerHTML = '<div class="empty-state"><div class="empty-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="2" y="2" width="18" height="18" rx="4" stroke="#444" stroke-width="1.5"/><path d="M7 11h8M11 7v8" stroke="#444" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="empty-txt">Completa el formulario y agrega tu primer producto</div></div>';
+    return;
+  }
+  const featured = products.filter(p => p.featured);
+  const normal = products.filter(p => !p.featured);
+  let html = '';
+  featured.forEach(p => { html += renderCard(p, false); });
+  if (normal.length > 0) {
+    if (normal.length === 1) { html += renderCard(normal[0], false); }
+    else {
+      html += '<div class="grid2">';
+      normal.forEach(p => { html += renderCard(p, false); });
+      html += '</div>';
+    }
+  }
+  cat.innerHTML = html;
+}
+
+function updatePreview() {
+  const tmp = getFormData();
+  const cat = document.getElementById('catalog');
+  if (products.length === 0 && !tmp.name) {
+    cat.innerHTML = '<div class="empty-state"><div class="empty-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="2" y="2" width="18" height="18" rx="4" stroke="#444" stroke-width="1.5"/><path d="M7 11h8M11 7v8" stroke="#444" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="empty-txt">Completa el formulario y agrega tu primer producto</div></div>';
+    return;
+  }
+  const allPreview = [...products, ...(tmp.name ? [tmp] : [])];
+  const featured = allPreview.filter(p => p.featured);
+  const normal = allPreview.filter(p => !p.featured);
+  let html = '';
+  featured.forEach(p => { html += renderCard(p); });
+  if (normal.length > 0) {
+    if (normal.length === 1) { html += renderCard(normal[0]); }
+    else { html += '<div class="grid2">'; normal.forEach(p => { html += renderCard(p); }); html += '</div>'; }
+  }
+  cat.innerHTML = html;
+}
+
+function addProduct() {
+  const p = getFormData();
+  if (!p.name) { document.getElementById('fName').focus(); return; }
+  products.push(p);
+  saveProducts();
+  renderCatalog();
+  renderProductList();
+  document.getElementById('fName').value = '';
+  document.getElementById('fDesc').value = '';
+  document.getElementById('fPrice').value = '';
+  document.getElementById('fOldPrice').value = '';
+  document.querySelectorAll('.detail-row input').forEach(i => i.value = '');
+  currentImg = null;
+  document.getElementById('imgPreview').style.display = 'none';
+  document.getElementById('imgPreview').src = '';
+}
+
+function renderProductList() {
+  const container = document.getElementById('prodItems');
+  if (products.length === 0) {
+    container.innerHTML = '<div style="font-size:12px;color:var(--color-text-tertiary);padding:4px 0;">Aún no hay productos</div>';
+    return;
+  }
+  container.innerHTML = products.map((p, i) =>
+    `<div class="prod-item" onclick="selectProduct(${i})">
+      <div class="prod-dot" style="background:${p.color.accent};"></div>
+      <span class="prod-item-name">${p.name}</span>
+      <span class="prod-item-price">S/ ${p.price.toFixed(0)}</span>
+      <button class="del-btn" onclick="event.stopPropagation();deleteProduct(${i})">×</button>
+    </div>`
+  ).join('');
+}
+
+function selectProduct(i) {
+  const p = products[i];
+  document.querySelectorAll('.prod-item').forEach((el, idx) => el.classList.toggle('selected', idx === i));
+}
+
+function deleteProduct(i) {
+  products.splice(i, 1);
+  saveProducts();
+  renderCatalog();
+  renderProductList();
+}
+
+renderCatalog();
+renderProductList();
+</script>

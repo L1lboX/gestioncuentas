@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin - Catalogo</title>
+  <link rel="stylesheet" href="../app.css">
+</head>
+<body>
+  <main class="login-page" id="loginView">
+    <form class="login-box" id="loginForm">
+      <div class="login-title">Admin</div>
+      <div class="login-copy">Ingresa con tu usuario autorizado de Supabase.</div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="loginEmail" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label>Contrasena</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required>
+      </div>
+      <button class="add-btn" type="submit">Ingresar</button>
+      <div class="status" id="loginStatus"></div>
+    </form>
+  </main>
+
+  <main class="admin-shell hidden" id="adminView">
+    <div class="admin-app">
+      <aside class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Gestor de productos</div>
+          <div class="panel-sub">Crea o edita productos del catalogo publico</div>
+          <div class="session-row">
+            <div class="session-email" id="sessionEmail"></div>
+            <button class="ghost-btn" id="logoutBtn" type="button">Salir</button>
+          </div>
+        </div>
+        <div class="form-wrap">
+          <div class="field">
+            <label>Foto del producto</label>
+            <div class="img-upload">
+              <input type="file" accept="image/*" id="imgInput">
+              <span>Subir imagen</span>
+              <img id="imgPreview" style="display:none;">
+            </div>
+          </div>
+          <div class="field">
+            <label>Nombre del producto</label>
+            <input type="text" id="fName" placeholder="Ej: Netflix Premium">
+          </div>
+          <div class="field">
+            <label>Descripcion corta</label>
+            <textarea id="fDesc" placeholder="Describe el producto en 1-2 lineas..."></textarea>
+          </div>
+          <div class="field">
+            <label>Precio (S/)</label>
+            <input type="number" id="fPrice" placeholder="0.00" min="0" step="0.01">
+          </div>
+          <div class="field">
+            <label>Precio anterior (opcional)</label>
+            <input type="number" id="fOldPrice" placeholder="0.00" min="0" step="0.01">
+          </div>
+          <div class="field">
+            <label>Categoria</label>
+            <div class="select-row">
+              <select id="fCategory">
+                <option value="">Sin categoria</option>
+              </select>
+              <button class="icon-btn" id="openCategoryModalBtn" type="button">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Etiqueta</label>
+            <div class="badge-row" id="badgeRow">
+              <div class="badge-opt active" data-badge="Nuevo">Nuevo</div>
+              <div class="badge-opt" data-badge="Popular">Popular</div>
+              <div class="badge-opt" data-badge="Oferta">Oferta</div>
+              <div class="badge-opt" data-badge="Limitado">Limitado</div>
+              <div class="badge-opt" data-badge="Destacado">Destacado</div>
+              <div class="badge-opt" data-badge="">Sin etiqueta</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Detalles / caracteristicas</label>
+            <div class="detail-inputs" id="detailList">
+              <div class="detail-row"><input type="text" placeholder="Ej: Cuenta 1 mes"><button class="rm-btn" type="button">x</button></div>
+              <div class="detail-row"><input type="text" placeholder="Ej: Entrega inmediata"><button class="rm-btn" type="button">x</button></div>
+            </div>
+            <button class="add-det" id="addDetailBtn" type="button">+ Agregar detalle</button>
+          </div>
+          <div class="field">
+            <label>Color de la card</label>
+            <div class="color-grid" id="colorGrid">
+              <div class="color-opt active" style="background:linear-gradient(135deg,#e50914,#1a0000)" data-accent="#e50914" data-bg1="#1a0000" data-bg2="#0d0d0d"></div>
+              <div class="color-opt" style="background:linear-gradient(135deg,#00a8e0,#0a0a14)" data-accent="#00a8e0" data-bg1="#0a0a14" data-bg2="#00a8e0"></div>
+              <div class="color-opt" style="background:linear-gradient(135deg,#113ccf,#080818)" data-accent="#60a5fa" data-bg1="#080818" data-bg2="#113ccf"></div>
+              <div class="color-opt" style="background:linear-gradient(135deg,#7B2FBE,#0c0812)" data-accent="#c084fc" data-bg1="#0c0812" data-bg2="#7B2FBE"></div>
+              <div class="color-opt" style="background:linear-gradient(135deg,#1DB954,#080f08)" data-accent="#1DB954" data-bg1="#080f08" data-bg2="#1DB954"></div>
+              <div class="color-opt" style="background:linear-gradient(135deg,#f5a623,#1a0e00)" data-accent="#f5a623" data-bg1="#1a0e00" data-bg2="#f5a623"></div>
+              <div class="color-opt" style="background:linear-gradient(135deg,#00d4aa,#001a15)" data-accent="#00d4aa" data-bg1="#001a15" data-bg2="#00d4aa"></div>
+              <div class="color-opt" style="background:linear-gradient(135deg,#ff6b6b,#1a0000)" data-accent="#ff6b6b" data-bg1="#1a0000" data-bg2="#ff6b6b"></div>
+              <div class="color-opt" style="background:linear-gradient(135deg,#888,#111)" data-accent="#aaa" data-bg1="#111" data-bg2="#444"></div>
+              <div class="color-opt" style="background:linear-gradient(135deg,#fff,#222)" data-accent="#fff" data-bg1="#1a1a1a" data-bg2="#333"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Tipo de card</label>
+            <div class="featured-toggle" id="featToggle">
+              <div class="toggle-track" id="toggleTrack"><div class="toggle-thumb"></div></div>
+              <span class="toggle-label" id="toggleLabel">Card normal</span>
+            </div>
+          </div>
+          <button class="add-btn" id="saveBtn" type="button">+ Agregar al catalogo</button>
+          <button class="secondary-btn hidden" id="cancelEditBtn" type="button">Cancelar edicion</button>
+          <div class="status" id="adminStatus"></div>
+        </div>
+      </aside>
+      <section class="product-panel">
+        <div class="prod-list">
+          <div class="prod-list-head">
+            <div>
+              <div class="prod-list-title">Productos</div>
+              <div class="prod-list-sub">Edita precios, datos y visibilidad.</div>
+            </div>
+          </div>
+          <div id="prodItems"></div>
+        </div>
+      </section>
+      <section class="preview">
+        <div class="preview-label">Vista previa del catalogo</div>
+        <div class="catalog" id="catalog"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal hidden" id="categoryModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-category-modal></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+      <div class="modal-title" id="categoryModalTitle">Nueva categoria</div>
+      <div class="field">
+        <label>Nombre</label>
+        <input type="text" id="categoryName" placeholder="Ej: Streaming">
+      </div>
+      <div class="modal-actions">
+        <button class="secondary-btn" type="button" data-close-category-modal>Cancelar</button>
+        <button class="add-btn" id="saveCategoryBtn" type="button">Crear categoria</button>
+      </div>
+      <div class="status" id="categoryStatus"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase-config.js"></script>
+  <script src="../app.js"></script>
+  <script src="./admin.js"></script>
+</body>
+</html>

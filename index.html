@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catalogo de productos</title>
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="h-label" id="brandLabel">Tu Marca</div>
+      <h1 class="h-title">Catalogo de Productos</h1>
+      <div class="h-sep"></div>
+    </header>
+
+    <section class="filters" id="categoryFilters"></section>
+
+    <section class="grid" id="publicCatalog">
+      <div class="empty-state">
+        <div class="empty-title">Cargando catalogo</div>
+        <div class="empty-copy">Estamos preparando los productos disponibles.</div>
+      </div>
+    </section>
+
+    <footer class="contact-bar">
+      <div class="c-item"><div class="c-lbl">WhatsApp</div><div class="c-val" id="whatsappText">+51 999 999 999</div></div>
+      <div class="c-sep"></div>
+      <div class="c-item"><div class="c-lbl">Instagram</div><div class="c-val" id="instagramText">@tumarca</div></div>
+      <div class="c-sep"></div>
+      <div class="c-item"><div class="c-lbl">Entrega</div><div class="c-val" id="deliveryText">Lima y despacho</div></div>
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script src="./app.js"></script>
+  <script>
+    const missing = CatalogApp.assertConfig();
+    const catalog = document.getElementById('publicCatalog');
+    const filters = document.getElementById('categoryFilters');
+    let publicProducts = [];
+    let selectedCategory = '';
+
+    function renderCatalog() {
+      filters.innerHTML = CatalogApp.renderCategoryFilters(publicProducts, selectedCategory);
+      catalog.innerHTML = publicProducts.length
+        ? CatalogApp.renderFilteredProductLayout(publicProducts, selectedCategory)
+        : '<div class="empty-state"><div class="empty-title">Catalogo sin productos</div><div class="empty-copy">Vuelve pronto para ver las novedades.</div></div>';
+    }
+
+    document.getElementById('brandLabel').textContent = CatalogApp.config.BRAND_NAME || 'Tu Marca';
+    document.getElementById('whatsappText').textContent = CatalogApp.config.WHATSAPP_NUMBER ? `+${CatalogApp.config.WHATSAPP_NUMBER}` : '+51 999 999 999';
+    document.getElementById('instagramText').textContent = CatalogApp.config.INSTAGRAM || '@tumarca';
+    document.getElementById('deliveryText').textContent = CatalogApp.config.DELIVERY_TEXT || 'Lima y despacho';
+
+    if (missing.length) {
+      catalog.innerHTML = `<div class="empty-state"><div class="empty-title">Falta configurar Supabase</div><div class="empty-copy">Completa ${missing.join(', ')} en supabase-config.js.</div></div>`;
+    } else {
+      const client = CatalogApp.getSupabaseClient();
+      CatalogApp.fetchProducts(client)
+        .then(products => {
+          publicProducts = products;
+          renderCatalog();
+        })
+        .catch(error => {
+          console.error(error);
+          catalog.innerHTML = '<div class="empty-state"><div class="empty-title">No se pudo cargar el catalogo</div><div class="empty-copy">Revisa la configuracion de Supabase y las politicas de lectura.</div></div>';
+        });
+    }
+
+    filters.addEventListener('click', event => {
+      const btn = event.target.closest('[data-category-filter]');
+      if (!btn) return;
+      selectedCategory = btn.dataset.categoryFilter || '';
+      renderCatalog();
+    });
+  </script>
+</body>
+</html>
